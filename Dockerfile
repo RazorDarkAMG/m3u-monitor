@@ -1,21 +1,25 @@
+# --- ÉTAPE 1 : Construction des dépendances ---
+FROM python:3.12-alpine AS builder
+
+WORKDIR /app
+
+RUN apk update && apk upgrade --no-cache && \
+    apk add --no-cache gcc libffi-dev musl-dev
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# --- ÉTAPE 2 : Image finale propre et sécurisée ---
 FROM python:3.12-alpine
 
 WORKDIR /app
 
-# Installation des dépendances système si nécessaire
-RUN apk add --no-cache tzdata
+# Copie des bibliothèques Python compilées depuis l'étape 1
+COPY --from=builder /install /usr/local
 
-# Copie des fichiers de dépendances et installation
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copie du code source de l'application
-COPY app.py .
-
-# Création du dossier de données persistantes
-RUN mkdir -p /data
+# Copie du code source complet de l'application
+COPY . .
 
 EXPOSE 5000
 
-# Lancement via Gunicorn (2 workers)
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:5000", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]

@@ -1104,7 +1104,7 @@ DASHBOARD_TEMPLATE = """
 </head>
 <body class="p-4 md:p-8 min-h-screen flex flex-col justify-between">
     <!-- Toast Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-4 inset-x-4 mx-auto sm:inset-x-auto sm:bottom-5 sm:right-5 sm:mx-0 z-50 flex flex-col gap-2.5 max-w-sm sm:w-full pointer-events-none"></div>
 
     <div class="max-w-7xl w-full mx-auto">
         <!-- Header -->
@@ -1131,7 +1131,7 @@ DASHBOARD_TEMPLATE = """
 
                 <!-- Cloche de Notifications -->
                 <div class="relative">
-                    <button type="button" onclick="toggleNotifDrawer()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1 relative" title="{{ t.notif_center }}">
+                    <button id="notifBtn" type="button" onclick="toggleNotifDrawer(event)" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1 relative" title="{{ t.notif_center }}">
                         🔔
                         <span id="notifBadge" class="{% if not notifications %}hidden{% endif %} bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                             {{ notifications | length }}
@@ -1139,7 +1139,7 @@ DASHBOARD_TEMPLATE = """
                     </button>
 
                     <!-- Panneau déroulant Notifications -->
-                    <div id="notifDrawer" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-40 overflow-hidden">
+                    <div id="notifDrawer" class="hidden fixed inset-x-4 top-24 mx-auto max-w-sm sm:inset-x-auto sm:top-auto sm:mx-0 sm:max-w-none sm:absolute sm:right-0 sm:mt-2 sm:w-96 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-40 overflow-hidden">
                         <div class="flex justify-between items-center px-4 py-3 bg-slate-900/90 border-b border-slate-700">
                             <span class="text-xs font-bold text-white uppercase tracking-wider">🔔 {{ t.notif_center }}</span>
                             <button type="button" onclick="clearNotifications()" class="text-[11px] text-red-400 hover:text-red-300 transition">
@@ -1669,10 +1669,19 @@ DASHBOARD_TEMPLATE = """
             }
         }
 
-        function toggleNotifDrawer() {
+        function toggleNotifDrawer(e) {
+            if (e) e.stopPropagation();
             const d = document.getElementById("notifDrawer");
             d.classList.toggle("hidden");
         }
+
+        document.addEventListener("click", function(e) {
+            const d = document.getElementById("notifDrawer");
+            const btn = document.getElementById("notifBtn");
+            if (d && !d.classList.contains("hidden") && !d.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                d.classList.add("hidden");
+            }
+        });
 
         async function clearNotifications() {
             await fetch("/api/notifications/clear", { method: "POST" });
