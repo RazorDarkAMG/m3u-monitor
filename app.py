@@ -14,7 +14,7 @@ from flask import Flask, render_template_string, request, redirect, url_for, ses
 
 app = Flask(__name__)
 
-APP_VERSION = "0.4"
+APP_VERSION = "0.5"
 DEV_NAME = "Gemini"
 GITHUB_URL = "https://github.com/RazorDarkAMG/m3u-monitor"
 
@@ -724,7 +724,7 @@ def fetch_live_xtream_info(acc):
     cache_buster = int(time.time() * 1000)
     api_url = f"{host}/player_api.php?username={username}&password={password}&_t={cache_buster}"
     headers = {
-        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) M3U-Monitor/0.4",
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) M3U-Monitor/0.5",
         "Cache-Control": "no-cache, no-store, must-revalidate",
         "Pragma": "no-cache",
         "Expires": "0",
