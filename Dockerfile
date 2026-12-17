@@ -1,5 +1,5 @@
 # --- ÉTAPE 1 : Construction des dépendances ---
-FROM python:3.12-alpine AS builder
+FROM python:3.13-alpine AS builder
 
 WORKDIR /app
 
@@ -10,9 +10,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # --- ÉTAPE 2 : Image finale propre et sécurisée ---
-FROM python:3.12-alpine
+FROM python:3.13-alpine
 
 WORKDIR /app
+
+RUN apk update && apk upgrade --no-cache
 
 # Copie des bibliothèques Python compilées depuis l'étape 1
 COPY --from=builder /install /usr/local
