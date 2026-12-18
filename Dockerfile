@@ -19,6 +19,20 @@ RUN apk update && apk upgrade --no-cache
 # Copie des bibliothèques Python compilées depuis l'étape 1
 COPY --from=builder /install /usr/local
 
+# Suppression des outils de packaging inutiles au runtime (pip, setuptools, wheel, ensurepip)
+# afin d'éliminer les CVE liées à setuptools, msgpack et urllib3 vendored
+RUN rm -rf \
+    /usr/local/lib/python3.13/ensurepip \
+    /usr/local/lib/python3.13/site-packages/pip* \
+    /usr/local/lib/python3.13/site-packages/setuptools* \
+    /usr/local/lib/python3.13/site-packages/wheel* \
+    /usr/local/lib/python3.13/site-packages/pkg_resources* \
+    /usr/local/lib/python3.13/site-packages/_distutils_hack* \
+    /usr/local/lib/python3.13/site-packages/distutils-precedence.pth \
+    /usr/local/bin/pip* \
+    /usr/local/bin/wheel* \
+    /root/.cache
+
 # Copie du code source complet de l'application
 COPY . .
 
